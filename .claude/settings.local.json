@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cargo init:*)",
+      "Bash(source $HOME/.cargo/env)",
+      "Bash(cargo run:*)",
+      "Bash(cargo build:*)",
+      "Bash(sudo apt-get update:*)",
+      "Bash(sudo apt-get install:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
