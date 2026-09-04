@@ -1,0 +1,29 @@
+# Najprostsza droga na wlasnej maszynie (Docker Desktop / Docker na Linuksie):
+#   docker compose up -d
+#   docker compose exec mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Wapro#2026!Sql' -C
+#
+# Backupy .bak kopiuj do katalogu ./backup - w kontenerze widac je jako /var/opt/mssql/backup
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: wapro-mssql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"          # Express = darmowy, limit 10 GB na baze
+      MSSQL_SA_PASSWORD: "Wapro#2026!Sql"
+      MSSQL_COLLATION: "Polish_CI_AS"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+      - ./backup:/var/opt/mssql/backup
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  mssql-data:
